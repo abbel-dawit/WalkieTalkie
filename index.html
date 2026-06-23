@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WalkieTalkie</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%237C4DFF%22/%3E%3Crect%20x%3D%2228%22%20y%3D%229%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%231D2333%22/%3E%3Crect%20x%3D%2239%22%20y%3D%227%22%20width%3D%227%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%23FFD54A%22/%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%2224%22%20height%3D%2234%22%20rx%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%2216%22%20height%3D%2213%22%20rx%3D%225%22%20fill%3D%22%237C4DFF%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2229%22%20r%3D%221.8%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2229%22%20r%3D%221.8%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2242%22%20width%3D%2214%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%237C4DFF%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2248%22%20width%3D%2214%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%237C4DFF%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-256.png">
+<meta name="theme-color" content="#7C4DFF">
+<style>
+:root{
+  --pp:#7C4DFF;--dp:#5B2EFF;--lv:#B79CFF;--ey:#FFD54A;--sg:#28C76F;--dr:#FF5A6E;
+  --bg:#F5F4FB;--cw:#fff;--dt:#1D2333;--st:#6E7693;--line:#E9E6F4;
+  --shadow:0 10px 34px rgba(20,16,40,.08);--shadow-btn:0 16px 40px rgba(124,77,255,.4);
+  --nav-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(circle at 50% -10%,#efeaff 0%,var(--bg) 55%);
+  color:var(--dt);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--pp)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--st);flex-shrink:0;display:inline-block}
+.dot.ok{background:var(--sg);box-shadow:0 0 0 4px rgba(40,199,111,.15)}
+.dot.wait{background:var(--ey);animation:blink 1s infinite}
+.dot.err{background:var(--dr)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hidden{display:none!important}
+
+/* ===== SPLASH ===== */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(circle at 50% 35%,#8A63FF 0%,#5B2EFF 60%,#4316D9 100%);color:#fff;text-align:center;padding:24px;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}
+.splash-logo{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.splash-logo .ring{position:absolute;inset:0;border:2px solid rgba(255,255,255,.5);border-radius:50%;animation:ripple 2.6s ease-out infinite}
+.splash-logo .ring:nth-child(2){animation-delay:.8s}.splash-logo .ring:nth-child(3){animation-delay:1.6s}
+@keyframes ripple{0%{transform:scale(.45);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.splash-logo svg{width:84px;height:84px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+#splash h1{font-size:38px;font-weight:700;letter-spacing:-1px;opacity:0;animation:fadeUp .7s .3s forwards}
+#splash h1 .y{color:var(--ey)}
+#splash .tg{font-size:16px;font-weight:600;opacity:0;animation:fadeUp .7s .5s forwards}
+#splash .sb{font-size:13px;color:rgba(255,255,255,.8);max-width:300px;margin:8px 0 22px;opacity:0;animation:fadeUp .7s .7s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.start-btn{background:#fff;color:var(--dp);border:none;border-radius:50px;padding:15px 46px;font-size:17px;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;animation:fadeUp .7s .9s forwards,glow 2s 1.6s infinite;display:flex;align-items:center;gap:9px}
+.start-btn:active{transform:scale(.97)}
+@keyframes glow{0%,100%{box-shadow:0 12px 30px rgba(0,0,0,.25)}50%{box-shadow:0 12px 40px rgba(255,213,74,.6)}}
+
+/* ===== TERMS GATE ===== */
+#gate{position:fixed;inset:0;z-index:110;background:rgba(20,16,40,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.gate-card{background:var(--cw);border-radius:22px;max-width:460px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.gate-card h2{padding:20px 22px 6px;font-size:19px}
+.gate-card .gsub{padding:0 22px 12px;font-size:13px;color:var(--st)}
+.gate-body{overflow-y:auto;padding:0 22px;font-size:13px;color:var(--st);line-height:1.65}
+.gate-body h4{color:var(--dt);font-size:13px;margin:14px 0 4px}
+.gate-foot{padding:14px 22px 18px;border-top:1px solid var(--line)}
+.agree-line{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--dt);margin-bottom:12px}
+.agree-line input{margin-top:3px;width:18px;height:18px;accent-color:var(--pp);flex-shrink:0}
+.gate-foot .row{display:flex;gap:10px}
+
+/* ===== BUTTONS ===== */
+.btn{border:none;border-radius:14px;padding:13px 18px;font-weight:600;font-size:15px;width:100%;transition:transform .12s,opacity .12s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.p{background:var(--pp);color:#fff;box-shadow:0 8px 22px rgba(124,77,255,.3)}
+.btn.g{background:var(--bg);color:var(--dt);border:1px solid var(--line)}
+.btn.d{background:transparent;color:var(--dr);border:1.5px solid var(--dr)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+
+/* ===== NAV ===== */
+#topnav{position:sticky;top:0;z-index:40;height:var(--nav-h);background:var(--cw);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.nav-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.nav-brand b{color:var(--dt)}.nav-brand span{color:var(--pp)}.nav-brand svg{width:26px;height:26px}
+.hamb{width:42px;height:42px;border:none;background:var(--bg);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.hamb span{width:18px;height:2px;background:var(--dt);border-radius:2px}
+#backdrop{position:fixed;inset:0;background:rgba(20,16,40,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s}
+#backdrop.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:320px;max-width:85vw;background:var(--cw);z-index:50;
+  transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.15)}
+#drawer.on{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.x-btn{width:38px;height:38px;border:none;background:var(--bg);border-radius:10px;font-size:20px;color:var(--st);display:flex;align-items:center;justify-content:center}
+.drawer-nav{padding:12px;display:flex;flex-direction:column;gap:4px}
+.drawer-nav button{display:flex;align-items:center;gap:13px;border:none;background:transparent;padding:14px;border-radius:12px;font-size:15px;font-weight:600;color:var(--dt);text-align:left;width:100%}
+.drawer-nav button:hover{background:var(--bg)}
+.drawer-nav button svg{width:21px;height:21px;color:var(--pp)}
+@media(max-width:480px){#drawer{width:100%;max-width:100%}}
+
+/* ===== MAIN ===== */
+#appMain{min-height:calc(100vh - var(--nav-h));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;width:100%}
+.center-col{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:stretch}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:22px;margin-bottom:2px}
+.brand-row b{color:var(--dt)}.brand-row span{color:var(--pp)}.brand-row svg{width:30px;height:30px}
+.tagline{text-align:center;color:var(--st);font-size:13px;margin-bottom:18px}
+.card{background:var(--cw);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.card p.sub{font-size:13px;color:var(--st);margin-bottom:14px}
+.secure-warn{background:#FFF3F4;border:1px solid #FFD4D9;color:#C0344A;border-radius:14px;padding:12px;font-size:13px;margin-bottom:14px;display:none}
+
+/* ===== LOBBY FIELDS ===== */
+.field-row{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:12px;transition:border-color .15s}
+.field-row:focus-within{border-color:var(--pp)}
+.field-row label{font-size:13px;font-weight:600;white-space:nowrap;color:var(--st)}
+.field-row input{flex:1;border:none;background:transparent;font-size:15px;font-weight:600;color:var(--dt);font-family:inherit;outline:none;min-width:0}
+
+/* Room ID display box */
+.room-display{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.room-display .rd-label{font-size:11px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.room-display .rd-id{font-size:28px;font-weight:700;letter-spacing:.18em;color:var(--dt);font-family:ui-monospace,monospace}
+.room-display .rd-pw-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.room-display .rd-pw-label{font-size:11px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em}
+.room-display .rd-pw{font-size:18px;font-weight:700;letter-spacing:.12em;color:var(--pp);font-family:ui-monospace,monospace}
+.copy-all-btn{border:none;background:var(--pp);color:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
+
+/* Tab switcher */
+.tab-row{display:flex;gap:8px;margin-bottom:16px}
+.tab-btn{flex:1;border:1.5px solid var(--line);background:var(--bg);color:var(--st);border-radius:12px;padding:10px;font-size:14px;font-weight:700;transition:all .15s}
+.tab-btn.active{background:var(--pp);border-color:var(--pp);color:#fff}
+
+/* Join fields */
+.join-fields{display:flex;flex-direction:column;gap:0}
+
+/* ===== WAITING STATUS ===== */
+.wait-status{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--st);padding:10px 12px;background:var(--bg);border-radius:12px;margin-top:8px}
+
+/* ===== TALK VIEW ===== */
+.talk{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+/* ===== CONNECTING OVERLAY ===== */
+.connecting{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(20,16,40,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.connecting-card{background:var(--cw);border-radius:22px;padding:30px 26px 22px;max-width:340px;width:100%;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:popIn .25s ease}
+.spinner{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--pp);animation:spin .8s linear infinite;margin-bottom:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.connecting-title{font-size:18px;font-weight:700;color:var(--dt)}
+.connecting-sub{font-size:13px;color:var(--st);min-height:18px}
+.connecting .btn.d{margin-top:8px}
+.host-creds{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left}
+.host-creds .hc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.host-creds .hc-head-label{font-size:11px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em}
+.host-creds .hc-toggle{border:1.5px solid var(--line);background:var(--cw);color:var(--pp);border-radius:9px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap}
+.host-creds .hc-toggle:active{transform:scale(.97)}
+.host-creds .hc-content{position:relative;margin-top:10px}
+.host-creds .hc-content.collapsed{display:none}
+.host-creds .hc-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-right:118px}
+.host-creds .hc-label{font-size:10px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.host-creds .hc-id{font-size:20px;font-weight:700;letter-spacing:.14em;color:var(--dt);font-family:ui-monospace,monospace}
+.host-creds .hc-pw{font-size:18px;font-weight:700;letter-spacing:.12em;color:var(--pp);font-family:ui-monospace,monospace}
+.host-creds .hc-hint{font-size:11.5px;color:var(--st);margin-top:8px}
+.host-creds .hc-copy{position:absolute;top:0;right:0}
+@media(max-width:560px){
+  .host-creds .hc-row{padding-right:0}
+  .host-creds .hc-copy{position:static;display:inline-block;margin-top:10px}
+}
+.members-row{display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap;min-height:64px}
+.member-chip{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;animation:popIn .25s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.member-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;position:relative;transition:box-shadow .15s}
+.member-av.talking{box-shadow:0 0 0 3px var(--sg),0 0 0 6px rgba(40,199,111,.25);animation:talkanim .5s ease-in-out infinite alternate}
+@keyframes talkanim{from{box-shadow:0 0 0 3px var(--sg),0 0 0 6px rgba(40,199,111,.2)}to{box-shadow:0 0 0 4px var(--sg),0 0 0 10px rgba(40,199,111,.1)}}
+.member-name{font-size:11px;font-weight:600;color:var(--st);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-name.you{color:var(--pp)}
+.wave{display:flex;align-items:center;gap:4px;height:42px}
+.wave i{display:block;width:5px;border-radius:3px;background:var(--lv);height:10px;transition:height .07s}
+.pouter{width:210px;height:210px;max-width:60vw;max-height:60vw;border-radius:50%;background:#E8E2FF;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.pouter.live{background:#D6C9FF}.pouter.rx{background:#D8F3E4}
+.ptt{width:170px;height:170px;max-width:48vw;max-height:48vw;border-radius:50%;border:none;
+  background:radial-gradient(circle,#B79CFF 0%,#7C4DFF 52%,#5B2EFF 100%);box-shadow:var(--shadow-btn);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;transition:transform .12s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ptt.live{transform:scale(.95)}
+.pdots{display:grid;grid-template-columns:repeat(5,7px);gap:5px}
+.pdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
+.face{position:relative;width:72px;height:36px}
+.face .e{position:absolute;top:0;width:10px;height:10px;background:#fff;border-radius:50%}
+.face .e.l{left:15px}.face .e.r{right:15px}
+.face .c{position:absolute;top:9px;width:11px;height:6px;background:rgba(255,255,255,.4);border-radius:50%}
+.face .c.l{left:1px}.face .c.r{right:1px}
+.face .m{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:28px;height:14px;background:#fff;border-radius:0 0 28px 28px}
+.cap .a{font-weight:600;font-size:18px}.cap .b{color:var(--st);font-size:13px}
+.rx-note{min-height:22px;font-size:14px;font-weight:600;color:var(--sg);display:flex;align-items:center;gap:7px}
+.conn-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--st);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.conn-badge .dot{width:7px;height:7px}
+
+/* ===== PAGE OVERLAY ===== */
+#pageOverlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s;overflow:hidden}
+#pageOverlay.on{transform:translateX(0)}
+.page-top{height:var(--nav-h);flex-shrink:0;background:var(--cw);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 14px}
+.page-top .back{width:40px;height:40px;border:none;background:var(--bg);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.page-top h2{font-size:17px}
+.page-body{overflow-y:auto;padding:22px 18px 40px;flex:1}
+.page-inner{max-width:640px;margin:0 auto}
+.page-inner h3{font-size:18px;margin:18px 0 8px}
+.page-inner h4{font-size:14px;margin:16px 0 4px}
+.page-inner p,.page-inner li{font-size:14px;color:var(--st);line-height:1.7}
+.page-inner ul{padding-left:20px;margin:6px 0}
+.page-inner .muted{font-size:12px;color:var(--st);font-style:italic}
+.donate-grid{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.donate-btn{display:flex;align-items:center;gap:14px;background:var(--cw);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);text-decoration:none;color:var(--dt)}
+.donate-btn .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:700}
+.donate-btn .t{font-weight:700;font-size:15px}.donate-btn .s{font-size:12px;color:var(--st)}
+.donate-btn .go{margin-left:auto;color:var(--st)}
+.crypto-card{background:var(--cw);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.crypto-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.crypto-row:last-child{border-bottom:none}
+.crypto-row .nm{font-weight:700;font-size:13px;width:120px;flex-shrink:0}
+.crypto-row .ad{font-family:ui-monospace,monospace;font-size:11px;color:var(--st);word-break:break-all;flex:1}
+.crypto-row .cp{border:none;background:var(--bg);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:600;color:var(--pp);flex-shrink:0}
+footer{background:var(--cw);border-top:1px solid var(--line);text-align:center;padding:18px 16px 26px;font-size:12px;color:var(--st)}
+footer .links{margin-bottom:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+footer .links button{border:none;background:transparent;color:var(--st);font-size:12px;font-weight:600}
+footer .links button:hover{color:var(--pp)}
+footer .cr b{color:var(--dt)}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--dt);color:#fff;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+    <svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#fff"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#3A1E9E"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#7C4DFF"/><circle cx="29" cy="28" r="1.8" fill="#fff"/><circle cx="35" cy="28" r="1.8" fill="#fff"/><rect x="25" y="40" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/><rect x="25" y="46" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/></svg>
+  </div>
+  <h1>Walkie<span class="y">Talkie</span></h1>
+  <div class="tg">Push. Talk. Connect.</div>
+  <div class="sb">Instant group voice with your crew. No accounts, no servers, nothing stored.</div>
+  <button class="start-btn" id="startBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 3l14 9-14 9V3z"/></svg>
+    Start Now
+  </button>
+</div>
+
+<!-- TERMS GATE -->
+<div id="gate" class="hidden">
+  <div class="gate-card">
+    <h2>Terms &amp; Privacy</h2>
+    <div class="gsub">Please review and accept to continue.</div>
+    <div class="gate-body" id="gateBody"></div>
+    <div class="gate-foot">
+      <label class="agree-line"><input type="checkbox" id="agreeChk"><span>I have read and agree to the <b>Terms &amp; Conditions</b> and <b>Privacy Policy</b>, and I am at least 13 years old.</span></label>
+      <div class="row">
+        <button class="btn d" id="declineBtn">Decline</button>
+        <button class="btn p" id="agreeBtn" disabled>Agree &amp; continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<header id="topnav" class="hidden">
+  <div class="nav-brand">
+    <svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#7C4DFF"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#1D2333"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#fff"/><circle cx="29" cy="28" r="1.7" fill="#1D2333"/><circle cx="35" cy="28" r="1.7" fill="#1D2333"/></svg>
+    <span><b>Walkie</b><span>Talkie</span></span>
+  </div>
+  <button class="hamb" id="hambBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+</header>
+
+<div id="backdrop"></div>
+<aside id="drawer">
+  <div class="drawer-head">
+    <div class="nav-brand"><b>Walkie</b><span>Talkie</span></div>
+    <button class="x-btn" id="drawerClose">&times;</button>
+  </div>
+  <nav class="drawer-nav">
+    <button data-page="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg> About</button>
+    <button data-page="terms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg> Terms &amp; Conditions</button>
+    <button data-page="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg> Privacy Policy</button>
+    <button data-page="donate"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Support / Donate</button>
+  </nav>
+</aside>
+
+<main id="appMain" class="hidden">
+  <div class="center-col">
+    <div class="brand-row">
+      <svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#7C4DFF"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#1D2333"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#fff"/><circle cx="29" cy="28" r="1.7" fill="#1D2333"/><circle cx="35" cy="28" r="1.7" fill="#1D2333"/></svg>
+      <span><b>Walkie</b><span>Talkie</span></span>
+    </div>
+    <div class="tagline">Push. Talk. Connect. — up to 4 people, nothing stored.</div>
+    <div class="secure-warn" id="secureWarn">Microphone needs <b>https</b> or <b>localhost</b>.</div>
+
+    <!-- LOBBY -->
+    <div id="lobby">
+      <div class="card">
+        <h2>Your nickname</h2>
+        <p class="sub">Choose a name others will see while you're connected.</p>
+        <div class="field-row">
+          <label for="myNick">👤</label>
+          <input id="myNick" maxlength="18" placeholder="e.g. Alpha Wolf" autocomplete="off" spellcheck="false">
+        </div>
+
+        <!-- Tab switcher -->
+        <div class="tab-row">
+          <button class="tab-btn active" id="tabHost">📻 Create</button>
+          <button class="tab-btn" id="tabJoin">🔗 Join</button>
+        </div>
+
+        <!-- HOST PANEL -->
+        <div id="hostPanel">
+          <p class="sub">Start a channel. You'll get a Room ID &amp; password to share with friends.</p>
+          <button class="btn p" id="hostCreate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Create Channel
+          </button>
+          <!-- Shown after creation -->
+          <div id="hostCreated" class="hidden" style="margin-top:14px">
+            <div class="room-display">
+              <div class="rd-label">Room ID</div>
+              <div class="rd-id" id="displayRoomId">—</div>
+              <div class="rd-pw-row">
+                <div>
+                  <div class="rd-pw-label">Password</div>
+                  <div class="rd-pw" id="displayPassword">—</div>
+                </div>
+                <button class="copy-all-btn" id="copyCredsBtn">Copy both</button>
+              </div>
+            </div>
+            <div class="wait-status">
+              <span class="dot wait"></span>
+              <span id="hostWaitTxt">Waiting for people to join… (0/3 connected)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- JOIN PANEL -->
+        <div id="joinPanel" class="hidden">
+          <p class="sub">Enter the Room ID and password shared by your host.</p>
+          <div class="join-fields">
+            <div class="field-row">
+              <label for="joinRoomId">🏠</label>
+              <input id="joinRoomId" maxlength="9" placeholder="9-digit Room ID" autocomplete="off" inputmode="numeric" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <label for="joinPassword">🔑</label>
+              <input id="joinPassword" maxlength="6" placeholder="6-char password" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+            </div>
+          </div>
+          <button class="btn p" id="guestJoin" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Join Channel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TALK VIEW -->
+    <div id="talkView" class="talk hidden">
+      <div class="conn-badge">
+        <span class="dot ok"></span>
+        <span id="connBadge">Connected</span>
+      </div>
+      <!-- Host-only shareable credentials (collapsible while hosting) -->
+      <div id="hostCreds" class="host-creds hidden">
+        <div class="hc-head">
+          <span class="hc-head-label">Channel credentials</span>
+          <button class="hc-toggle" id="credsToggle" aria-expanded="true">Hide</button>
+        </div>
+        <div class="hc-content" id="credsContent">
+          <div class="hc-row">
+            <div>
+              <div class="hc-label">Room ID</div>
+              <div class="hc-id" id="talkRoomId">—</div>
+            </div>
+            <div>
+              <div class="hc-label">Password</div>
+              <div class="hc-pw" id="talkPassword">—</div>
+            </div>
+          </div>
+          <div class="hc-hint">Share both with friends so they can Join — up to 3 can connect.</div>
+          <button class="copy-all-btn hc-copy" id="talkCopyCreds">Copy &amp; share</button>
+        </div>
+      </div>
+      <div class="members-row" id="membersRow"></div>
+      <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pouter" id="pouter">
+        <button class="ptt" id="ptt" aria-label="Hold to talk">
+          <span class="pdots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="face"><span class="c l"></span><span class="c r"></span><span class="e l"></span><span class="e r"></span><span class="m"></span></span>
+        </button>
+      </div>
+      <div class="cap"><div class="a" id="pttTitle">Hold to talk</div><div class="b">Release to stop · Spacebar</div></div>
+      <div class="rx-note" id="rxNote"></div>
+      <button class="btn d" id="hangup" style="max-width:220px;margin-top:4px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.26 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.17 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.15 9.9a16 16 0 0 0 3.53 3.41z"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+        Disconnect
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer id="footer" class="hidden">
+  <div class="links">
+    <button data-page="about">About</button>
+    <button data-page="terms">Terms</button>
+    <button data-page="privacy">Privacy</button>
+    <button data-page="donate">Donate</button>
+  </div>
+  <div class="cr">&copy; <span id="year"></span> WalkieTalkie. Copyright <b>Abbel Dawit</b>. All rights reserved.</div>
+</footer>
+
+<div id="pageOverlay">
+  <div class="page-top"><button class="back" id="pageBack">&larr;</button><h2 id="pageTitle"></h2></div>
+  <div class="page-body"><div class="page-inner" id="pageBody"></div></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="connecting" class="connecting hidden">
+  <div class="connecting-card">
+    <div class="spinner"></div>
+    <div class="connecting-title" id="connectingTxt">Connecting…</div>
+    <div class="connecting-sub" id="connectingSub">Setting things up</div>
+    <button class="btn d" id="connectingCancel" style="max-width:160px;margin-top:4px">Cancel</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+
+/* ============================================================
+   CONFIG — edit before launch
+   ============================================================ */
+var OWNER = "Abbel Dawit";
+var CONTACT_EMAIL = "[your-contact-email@example.com]";
+var GOVERNING_LAW = "[your country / state]";
+var DONATIONS = {
+  cashapp:"https://cash.app/$YourCashtag",
+  paypal:"https://paypal.me/YourName",
+  crypto:[
+    {name:"Bitcoin (BTC)",addr:"your-btc-address-here"},
+    {name:"Ethereum (ETH)",addr:"your-eth-address-here"},
+    {name:"Solana (SOL)",addr:"your-sol-address-here"}
+  ]
+};
+
+/* Public MQTT-over-WebSocket broker used ONLY to relay the encrypted
+   WebRTC handshake so peers on different devices/networks can find each
+   other. No audio passes through it. Swap for your own broker if you like.
+   Alternatives: "wss://broker.hivemq.com:8884/mqtt",
+                 "wss://test.mosquitto.org:8081/mqtt" */
+var SIGNAL_BROKER = "wss://broker.emqx.io:8084/mqtt";
+
+/* ============ HELPERS ============ */
+var $=function(s){return document.querySelector(s);};
+var ICE={iceServers:[
+  {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]},
+  {urls:"stun:global.stun.twilio.com:3478"}
+],iceCandidatePoolSize:2};
+
+function randDigits(n){var o="";for(var i=0;i<n;i++)o+=Math.floor(Math.random()*10);return o;}
+function randAlpha(n){var s="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<n;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+function dec(s){try{return JSON.parse(decodeURIComponent(escape(atob(s.trim()))));}catch(e){return null;}}
+function escHtml(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+
+var _tt;
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove("show");},3000);}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Copied! 📋");sfxCopy();},function(){fbCopy(text);});
+  }else fbCopy(text);
+  function fbCopy(t){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied! 📋");sfxCopy();}catch(e){toast("Copy failed");}document.body.removeChild(ta);}
+}
+
+/* ============================================================
+   CROSS-DEVICE SIGNALLING — shared broker + password crypto
+   ------------------------------------------------------------
+   The WebRTC handshake (SDP offers/answers + ICE candidates) is
+   relayed through a public MQTT-over-WebSocket broker so peers on
+   different devices and networks can discover each other. Only the
+   handshake travels this way — audio is always direct peer-to-peer.
+
+   Every signalling payload is end-to-end encrypted with AES-GCM
+   using a key derived (PBKDF2) from the room password. The broker,
+   and anyone snooping the room's topic, sees only ciphertext: it
+   cannot read SDP, join the room, or impersonate a member without
+   the password. The password itself is never transmitted.
+
+   Topics:  wt/{roomId}          → addressed signalling messages
+            wt/{roomId}/beacon   → encrypted presence beacons
+                                    (room-exists + password check + roster)
+   ============================================================ */
+var myId = "";                 // unique per session (set in INIT)
+var peers = {};                // peerId -> { id, pc, dc, audio, name, color, connected, talking, makingOffer, ignoreOffer, polite }
+var sessionLive = false;       // true once we've fully entered a room
+var sig = { client:null, key:null, topic:null, beaconTopic:null, beaconTimer:null, ready:false, _verify:null };
+
+function peerList(){ return Object.keys(peers).map(function(k){return peers[k];}); }
+
+/* --- password-derived AES-GCM (Web Crypto) --- */
+function deriveKey(roomId,password){
+  var e=new TextEncoder();
+  return crypto.subtle.importKey("raw",e.encode(password),"PBKDF2",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:e.encode("walkietalkie:"+roomId),iterations:120000,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  });
+}
+function b64enc(bytes){var s="";for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
+function b64dec(b64){try{var s=atob(b64),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}catch(e){return null;}}
+function sealMsg(obj){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var data=new TextEncoder().encode(JSON.stringify(obj));
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},sig.key,data).then(function(ct){
+    var out=new Uint8Array(12+ct.byteLength);out.set(iv,0);out.set(new Uint8Array(ct),12);return b64enc(out);
+  });
+}
+function openMsg(b64){
+  var raw=b64dec(b64);
+  if(!raw||raw.length<13)return Promise.reject();
+  var iv=raw.slice(0,12),ct=raw.slice(12);
+  return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},sig.key,ct).then(function(pt){
+    return JSON.parse(new TextDecoder().decode(pt));
+  });
+}
+
+/* --- broker connection --- */
+function sigConnect(roomId,password){
+  return deriveKey(roomId,password).then(function(k){
+    sig.key=k;sig.topic="wt/"+roomId;sig.beaconTopic="wt/"+roomId+"/beacon";
+    return new Promise(function(resolve,reject){
+      if(typeof mqtt==="undefined"||!mqtt.connect){reject("Signalling library didn't load — check your connection and reload.");return;}
+      var client=mqtt.connect(SIGNAL_BROKER,{clientId:"wt_"+myId,clean:true,keepalive:30,connectTimeout:8000,reconnectPeriod:4000});
+      sig.client=client;
+      var settled=false;
+      client.on("connect",function(){
+        if(settled)return;settled=true;
+        client.subscribe([sig.topic,sig.beaconTopic],function(){});
+        sig.ready=true;resolve();
+      });
+      client.on("message",function(topic,payload){onSignal(topic,payload.toString());});
+      client.on("error",function(){if(!settled){settled=true;reject("Couldn't reach the signalling server.");}});
+      setTimeout(function(){if(!settled){settled=true;reject("Signalling server timed out.");}},9000);
+    });
+  });
+}
+function sigPublish(obj){
+  if(!sig.client||!sig.ready)return;
+  obj.from=myId;
+  sealMsg(obj).then(function(c){try{sig.client.publish(sig.topic,c);}catch(e){}});
+}
+function sigBeacon(){
+  if(!sig.client||!sig.ready)return;
+  sealMsg({t:"beacon",from:myId,nick:getNick(),color:getColor(),ts:Date.now()}).then(function(c){try{sig.client.publish(sig.beaconTopic,c);}catch(e){}});
+}
+function startBeacon(){ sigBeacon(); sig.beaconTimer=setInterval(sigBeacon,2500); }
+function cleanupSig(){
+  if(sig.beaconTimer){clearInterval(sig.beaconTimer);sig.beaconTimer=null;}
+  if(sig.client){try{sig.client.end(true);}catch(e){}sig.client=null;}
+  sig.ready=false;sig.key=null;sig._verify=null;sessionLive=false;
+}
+
+/* --- inbound routing --- */
+function onSignal(topic,raw){
+  openMsg(raw).then(function(m){
+    if(!m||m.from===myId)return;                 // ignore our own
+    // First decryptable message from anyone proves the room exists AND our
+    // password is correct — resolve join verification immediately (no beacon wait).
+    if(sig._verify){var cb=sig._verify;sig._verify=null;cb(m);}
+    if(topic===sig.beaconTopic){onBeacon(m);return;}
+    if(m.to&&m.to!==myId)return;                 // addressed elsewhere
+    handleSignal(m);
+  }).catch(function(){/* undecryptable = wrong key / not for us */});
+}
+function onBeacon(m){
+  if(sessionLive)ensurePeer(m.from,{nick:m.nick,color:m.color}); // roster discovery
+}
+function handleSignal(m){
+  if(m.t==="full"){ if(roomId)endSession("That channel is full (4 people max)."); return; }
+  if(m.t==="bye"){ dropPeer(m.from); return; }
+  if(m.t==="hello"){ ensurePeer(m.from,{nick:m.nick,color:m.color}); return; }
+  if(m.t!=="desc"&&m.t!=="ice")return;
+  var p=peers[m.from]||ensurePeer(m.from,null);
+  if(!p)return;
+  if(m.t==="ice"){ p.pc.addIceCandidate(m.cand).catch(function(){}); return; }
+  // desc (offer/answer) with perfect-negotiation glare handling
+  var desc=m.desc;
+  var collision=(desc.type==="offer")&&(p.makingOffer||p.pc.signalingState!=="stable");
+  p.ignoreOffer=!p.polite&&collision;
+  if(p.ignoreOffer)return;
+  var pre=(desc.type==="offer"&&collision&&p.polite)
+    ? p.pc.setLocalDescription({type:"rollback"}).catch(function(){})
+    : Promise.resolve();
+  pre.then(function(){ return p.pc.setRemoteDescription(desc); })
+     .then(function(){
+       if(desc.type==="offer")
+         return p.pc.setLocalDescription().then(function(){ sigPublish({t:"desc",to:m.from,desc:p.pc.localDescription}); });
+     }).catch(function(){});
+}
+
+/* ============ SOUNDS ============ */
+var _ac=null;
+function getAC(){if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==="suspended")_ac.resume();return _ac;}
+function playTone(f,type,dur,vol,d){try{var ac=getAC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type||"sine";o.frequency.setValueAtTime(f,ac.currentTime+(d||0));g.gain.setValueAtTime(0,ac.currentTime+(d||0));g.gain.linearRampToValueAtTime(vol||.2,ac.currentTime+(d||0)+.01);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(d||0)+dur);o.start(ac.currentTime+(d||0));o.stop(ac.currentTime+(d||0)+dur+.05);}catch(e){}}
+function sfxClick(){playTone(600,"sine",.08,.18);playTone(900,"sine",.06,.12,.06);}
+function sfxSuccess(){playTone(523,"sine",.12,.2);playTone(659,"sine",.12,.2,.1);playTone(784,"sine",.18,.22,.2);}
+function sfxPttStart(){try{var ac=getAC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type="square";o.frequency.setValueAtTime(480,ac.currentTime);o.frequency.linearRampToValueAtTime(880,ac.currentTime+.1);g.gain.setValueAtTime(.22,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.start(ac.currentTime);o.stop(ac.currentTime+.22);}catch(e){}}
+function sfxPttStop(){try{var ac=getAC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type="square";o.frequency.setValueAtTime(880,ac.currentTime);o.frequency.linearRampToValueAtTime(440,ac.currentTime+.1);g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.16);o.start(ac.currentTime);o.stop(ac.currentTime+.2);}catch(e){}}
+function sfxDisconnect(){playTone(440,"sine",.12,.2);playTone(330,"sine",.14,.2,.12);playTone(220,"sine",.2,.18,.26);}
+function sfxCopy(){playTone(800,"sine",.06,.15);playTone(1000,"sine",.06,.15,.09);}
+function sfxJoin(){playTone(440,"sine",.08,.15);playTone(550,"sine",.08,.15,.07);playTone(660,"sine",.12,.18,.14);}
+document.addEventListener("click",function(e){
+  if(e.target.matches(".btn,.copy-all-btn,.back,.hamb,.x-btn,.tab-btn,.hc-toggle,[data-page]"))sfxClick();
+},true);
+
+/* ============ STATE ============ */
+var myNick="Anon";
+var myColor=null;
+var COLORS=["#7C4DFF","#FF5A6E","#28C76F","#FFD54A","#00B0FF","#FF6D00"];
+var roomId=null;
+var roomPassword=null;
+var MAX_PEERS=3;
+var localStream=null;
+var audioCtx=null,analyser=null,rafId=null;
+var talking=false,anyConnected=false;
+var isGuest=false;
+
+/* ============ INIT ============ */
+myId=randAlpha(10);
+$("#year").textContent=new Date().getFullYear();
+if(!window.isSecureContext)$("#secureWarn").style.display="block";
+
+/* ============ LEGAL ============ */
+var YEAR=new Date().getFullYear();
+function termsHtml(){return '<h3>Terms &amp; Conditions</h3><p class="muted">Last updated: '+YEAR+'. General template — not legal advice.</p><h4>1. Acceptance</h4><p>By using WalkieTalkie you agree to these Terms and the Privacy Policy.</p><h4>2. Eligibility</h4><p>You must be at least 13 (or the digital consent age in your jurisdiction).</p><h4>3. The service</h4><p>Direct peer-to-peer voice. No stored messages, no accounts. STUN servers establish connections only.</p><h4>4. Acceptable use</h4><p>No illegal, harmful, hateful, or non-consensual content. No attempts to disrupt other users.</p><h4>5. Responsibility</h4><p>You are solely responsible for your conduct and compliance with applicable law.</p><h4>6. No monitoring</h4><p>The operator cannot and does not monitor peer-to-peer conversations.</p><h4>7. IP</h4><p>App name, design, and code are the property of '+OWNER+'.</p><h4>8. Warranty</h4><p>Provided "as is", without warranties of any kind.</p><h4>9. Liability</h4><p>'+OWNER+' is not liable for any indirect or consequential damages.</p><h4>10. Donations</h4><p>Voluntary, non-refundable.</p><h4>11. Governing law</h4><p>'+GOVERNING_LAW+'.</p><h4>12. Contact</h4><p>'+CONTACT_EMAIL+'.</p>';}
+function privacyHtml(){return '<h3>Privacy Policy</h3><p class="muted">Last updated: '+YEAR+'. General template — not legal advice.</p><h4>1. We collect nothing</h4><p>No names, emails, recordings, or tracking cookies.</p><h4>2. Session data</h4><p>Nicknames and session state live only in browser memory — cleared when you close the tab.</p><h4>3. P2P</h4><p>Audio goes directly between participants. STUN servers are used only to establish connections.</p><h4>4. Microphone</h4><p>Requested only for live voice while the talk button is held. Never recorded.</p><h4>5. GDPR/CCPA</h4><p>Nothing to access, correct, or delete — we store nothing.</p><h4>6. Contact</h4><p>'+CONTACT_EMAIL+'.</p>';}
+function donateHtml(){var h='<h3>Support WalkieTalkie</h3><p>Free and ad-free. If useful, a donation helps keep it going!</p><div class="donate-grid">';h+='<a class="donate-btn" href="'+DONATIONS.cashapp+'" target="_blank" rel="noopener"><span class="ic" style="background:#00C244">$</span><span><span class="t">Cash App</span><br><span class="s">Send a tip via Cash App</span></span><span class="go">&rarr;</span></a>';h+='<a class="donate-btn" href="'+DONATIONS.paypal+'" target="_blank" rel="noopener"><span class="ic" style="background:#0070BA">P</span><span><span class="t">PayPal</span><br><span class="s">Donate via PayPal</span></span><span class="go">&rarr;</span></a></div>';h+='<h4 style="margin-top:20px">Crypto</h4><div class="crypto-card">';DONATIONS.crypto.forEach(function(c,i){h+='<div class="crypto-row"><div class="nm">'+escHtml(c.name)+'</div><div class="ad">'+escHtml(c.addr)+'</div><button class="cp" data-crypto="'+i+'">Copy</button></div>';});h+='</div><p class="muted" style="margin-top:14px">Donations are voluntary and non-refundable.</p>';return h;}
+var PAGES={
+  about:{title:"About",html:'<h3>WalkieTalkie</h3><p>A free, privacy-first push-to-talk voice app. Connects up to 4 people directly, browser to browser.</p><h4>How it works</h4><p>Create a channel to get a Room ID and password, then share both with friends. They open the app, pick Join, enter the credentials, and connect. Hold the button (or Spacebar) to speak — half-duplex, like a real walkie-talkie.</p><h4>Privacy by design</h4><ul><li>No accounts.</li><li>No servers store audio or messages.</li><li>Close the tab and everything is gone.</li><li>Audio streams peer-to-peer, never recorded.</li></ul><p class="muted">No tracking, no ads.</p>'},
+  terms:{title:"Terms & Conditions",html:termsHtml()},
+  privacy:{title:"Privacy Policy",html:privacyHtml()},
+  donate:{title:"Support / Donate",html:donateHtml()}
+};
+$("#gateBody").innerHTML='<div style="margin-bottom:6px">'+termsHtml()+'</div><div>'+privacyHtml()+'</div>';
+
+/* ============ SPLASH / GATE ============ */
+$("#startBtn").addEventListener("click",function(){
+  sfxClick();
+  $("#splash").classList.add("out");
+  setTimeout(function(){$("#splash").classList.add("hidden");},500);
+  $("#gate").classList.remove("hidden");
+});
+$("#agreeChk").addEventListener("change",function(e){$("#agreeBtn").disabled=!e.target.checked;});
+$("#agreeBtn").addEventListener("click",function(){
+  if(!$("#agreeChk").checked)return;
+  $("#gate").classList.add("hidden");
+  $("#topnav").classList.remove("hidden");
+  $("#appMain").classList.remove("hidden");
+  $("#footer").classList.remove("hidden");
+  var saved=null;try{saved=sessionStorage.getItem("wt-nick");}catch(e){}
+  if(saved){myNick=saved;$("#myNick").value=saved;}
+});
+$("#declineBtn").addEventListener("click",function(){location.reload();});
+$("#myNick").addEventListener("input",function(){
+  myNick=(this.value.trim()||"Anon");
+  try{sessionStorage.setItem("wt-nick",this.value.trim());}catch(e){}
+});
+
+/* ============ TAB SWITCHER ============ */
+$("#tabHost").addEventListener("click",function(){
+  this.classList.add("active");$("#tabJoin").classList.remove("active");
+  $("#hostPanel").classList.remove("hidden");$("#joinPanel").classList.add("hidden");
+});
+$("#tabJoin").addEventListener("click",function(){
+  this.classList.add("active");$("#tabHost").classList.remove("active");
+  $("#joinPanel").classList.remove("hidden");$("#hostPanel").classList.add("hidden");
+});
+
+/* Enable Join button only when both fields have content */
+function checkJoinReady(){
+  var rid=($("#joinRoomId").value||"").trim();
+  var pw=($("#joinPassword").value||"").trim();
+  $("#guestJoin").disabled=!(rid.length===9&&pw.length===6);
+}
+$("#joinRoomId").addEventListener("input",function(){
+  this.value=this.value.replace(/\D/g,"").slice(0,9);checkJoinReady();
+});
+$("#joinPassword").addEventListener("input",function(){
+  this.value=this.value.toUpperCase().slice(0,6);checkJoinReady();
+});
+
+/* ============ DRAWER + PAGES ============ */
+function openDrawer(){$("#drawer").classList.add("on");$("#backdrop").classList.add("on");}
+function closeDrawer(){$("#drawer").classList.remove("on");$("#backdrop").classList.remove("on");}
+$("#hambBtn").addEventListener("click",openDrawer);
+$("#drawerClose").addEventListener("click",closeDrawer);
+$("#backdrop").addEventListener("click",closeDrawer);
+function openPage(n){
+  var p=PAGES[n];if(!p)return;
+  $("#pageTitle").textContent=p.title;
+  $("#pageBody").innerHTML=p.html;
+  if(n==="donate"){
+    Array.prototype.slice.call(document.querySelectorAll("#pageBody [data-crypto]")).forEach(function(b){
+      b.addEventListener("click",function(){copyText(DONATIONS.crypto[+b.dataset.crypto].addr);});
+    });
+  }
+  $("#pageOverlay").classList.add("on");
+}
+function closePage(){$("#pageOverlay").classList.remove("on");}
+$("#pageBack").addEventListener("click",closePage);
+Array.prototype.slice.call(document.querySelectorAll("[data-page]")).forEach(function(b){
+  b.addEventListener("click",function(){closeDrawer();openPage(b.dataset.page);});
+});
+
+/* ============ MIC ============ */
+function getMic(){
+  if(localStream)return Promise.resolve(localStream);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return Promise.reject("Microphone unavailable — use https or localhost.");
+  return navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false
+  }).then(function(s){
+    localStream=s;s.getAudioTracks().forEach(function(t){t.enabled=false;});return s;
+  });
+}
+
+/* ============ SLOT / PEER HELPERS ============ */
+function getNick(){return($("#myNick").value.trim()||"Anon");}
+function getColor(){return myColor||(myColor=COLORS[Math.floor(Math.random()*COLORS.length)]);}
+function avatarInitials(n){var p=(n||"?").trim().split(/\s+/);return p.length>1?(p[0][0]+p[p.length-1][0]).toUpperCase():(n||"?").slice(0,2).toUpperCase();}
+
+function ensurePeer(id,info){
+  if(!id||id===myId)return null;
+  if(peers[id]){
+    if(info){if(info.nick)peers[id].name=info.nick;if(info.color)peers[id].color=info.color;renderMembers();}
+    return peers[id];
+  }
+  if(Object.keys(peers).length>=MAX_PEERS){ sigPublish({t:"full",to:id}); return null; }
+  return makePeer(id,info);
+}
+
+function makePeer(id,info){
+  var p={id:id,pc:new RTCPeerConnection(ICE),dc:null,audio:document.createElement("audio"),
+    name:(info&&info.nick)||"Guest",color:(info&&info.color)||COLORS[Math.floor(Math.random()*COLORS.length)],
+    connected:false,talking:false,makingOffer:false,ignoreOffer:false,
+    polite:(myId<id)};            // deterministic, opposite roles on each side
+  peers[id]=p;
+  p.audio.autoplay=true;p.audio.muted=false;p.audio.volume=1;document.body.appendChild(p.audio);
+  // Add OUR mic to this connection so audio flows both ways
+  if(localStream)localStream.getTracks().forEach(function(t){p.pc.addTrack(t,localStream);});
+  p.pc.ontrack=function(e){
+    // Attach the remote audio and make sure it actually plays
+    p.audio.srcObject=e.streams[0];
+    var pr=p.audio.play();if(pr&&pr.catch)pr.catch(function(){});
+  };
+  p.pc.onicecandidate=function(e){if(e.candidate)sigPublish({t:"ice",to:id,cand:e.candidate});};
+  p.pc.onnegotiationneeded=function(){
+    p.makingOffer=true;
+    p.pc.setLocalDescription()
+      .then(function(){sigPublish({t:"desc",to:id,desc:p.pc.localDescription});})
+      .catch(function(){})
+      .then(function(){p.makingOffer=false;});
+  };
+  p.pc.onconnectionstatechange=function(){
+    var st=p.pc.connectionState;
+    if(st==="connected"&&!p.connected){
+      p.connected=true;anyConnected=true;
+      hideConnecting();               // first peer up → audio is flowing
+      var pr=p.audio.play();if(pr&&pr.catch)pr.catch(function(){});
+      sfxJoin();toast(p.name+" joined! 🎙️");renderMembers();updateConnBadge();
+    } else if(st==="failed"||st==="closed"){
+      dropPeer(id);
+    } else if(st==="disconnected"&&p.connected){
+      p.connected=false;renderMembers();updateConnBadge();
+    }
+  };
+  function attachDc(dc){
+    p.dc=dc;
+    dc.onopen=function(){try{dc.send(JSON.stringify({t:"hello",nick:getNick(),color:getColor()}));}catch(e){}};
+    dc.onmessage=function(e){
+      var m;try{m=JSON.parse(e.data);}catch(_){return;}
+      if(m.t==="hello"){p.name=m.nick||p.name;p.color=m.color||p.color;renderMembers();}
+      else if(m.t==="talk"){p.talking=true;renderMembers();showIncoming(p);}
+      else if(m.t==="over"){p.talking=false;renderMembers();showIncoming(null);}
+      else if(m.t==="bye"){dropPeer(id);}
+    };
+  }
+  p.pc.ondatachannel=function(ev){attachDc(ev.channel);};
+  // The higher id is the initiator: it opens the data channel (and thus offers first)
+  if(myId>id)attachDc(p.pc.createDataChannel("wt"));
+  renderMembers();
+  return p;
+}
+
+function dropPeer(id){
+  var p=peers[id];if(!p)return;
+  var wasConnected=p.connected;var nm=p.name;
+  try{if(p.dc)p.dc.close();}catch(e){}
+  try{p.pc.close();}catch(e){}
+  try{if(p.audio){p.audio.srcObject=null;p.audio.remove();}}catch(e){}
+  delete peers[id];
+  if(wasConnected){toast(nm+" left.");sfxDisconnect();}
+  renderMembers();updateConnBadge();checkAllGone();
+}
+
+function checkAllGone(){
+  var any=peerList().some(function(p){return p.connected;});
+  if(!any&&anyConnected){anyConnected=false;endSession("Everyone left the channel.");}
+}
+
+/* ============ CONNECTING OVERLAY ============ */
+var connTimer=null;
+function showConnecting(title,sub){
+  $("#connectingTxt").textContent=title||"Connecting…";
+  $("#connectingSub").textContent=sub||"";
+  $("#connecting").classList.remove("hidden");
+}
+function setConnecting(title,sub){
+  if(title!=null)$("#connectingTxt").textContent=title;
+  if(sub!=null)$("#connectingSub").textContent=sub;
+}
+function hideConnecting(){ clearTimeout(connTimer); $("#connecting").classList.add("hidden"); }
+function startConnWatch(){
+  clearTimeout(connTimer);
+  connTimer=setTimeout(function(){
+    if(!$("#connecting").classList.contains("hidden"))
+      setConnecting("Still connecting…","Strict networks can take a moment. Keep waiting, or Cancel and retry.");
+  },14000);
+}
+$("#connectingCancel").addEventListener("click",function(){ endSession("Cancelled."); });
+
+/* ============ HOST: CREATE CHANNEL ============ */
+$("#hostCreate").addEventListener("click",function(){
+  if(!window.isSecureContext){toast("Open over https or localhost so the mic and encryption work.");return;}
+  myNick=getNick();myColor=getColor();
+  roomId=randDigits(9);roomPassword=randAlpha(6);
+  $("#hostCreate").disabled=true;
+  showConnecting("Creating channel…","Getting your microphone");
+
+  getMic().then(function(){
+    setConnecting(null,"Connecting to the relay");
+    return sigConnect(roomId,roomPassword);
+  }).then(function(){
+    sessionLive=true;
+    sigPublish({t:"hello",nick:getNick(),color:getColor()});  // announce
+    startBeacon();                                            // keep room discoverable
+    // Credentials — lobby box + persistent talk-view bar
+    $("#displayRoomId").textContent=formatRoomId(roomId);
+    $("#displayPassword").textContent=roomPassword;
+    $("#hostCreated").classList.remove("hidden");
+    $("#hostCreate").classList.add("hidden");
+    $("#talkRoomId").textContent=formatRoomId(roomId);
+    $("#talkPassword").textContent=roomPassword;
+    $("#credsContent").classList.remove("collapsed");
+    $("#credsToggle").textContent="Hide";$("#credsToggle").setAttribute("aria-expanded","true");
+    $("#hostCreds").classList.remove("hidden");
+    updateHostWaitText();
+    enterTalkView();
+    hideConnecting();
+    sfxSuccess();
+    $("#hostCreate").disabled=false;
+  }).catch(function(err){
+    hideConnecting();
+    $("#hostCreate").disabled=false;
+    cleanupSig();roomId=null;roomPassword=null;
+    toast(typeof err==="string"?err:"Could not start the channel.");
+  });
+});
+
+function formatRoomId(id){
+  // Format as XXX-XXX-XXX for readability
+  return id.slice(0,3)+"-"+id.slice(3,6)+"-"+id.slice(6,9);
+}
+
+$("#copyCredsBtn").addEventListener("click",function(){
+  copyText("Room ID: "+formatRoomId(roomId)+"  Password: "+roomPassword);
+});
+$("#talkCopyCreds").addEventListener("click",function(){
+  copyText("Join my WalkieTalkie channel!\nRoom ID: "+formatRoomId(roomId)+"\nPassword: "+roomPassword);
+});
+$("#credsToggle").addEventListener("click",function(){
+  var hidden=$("#credsContent").classList.toggle("collapsed");
+  this.textContent=hidden?"Show":"Hide";
+  this.setAttribute("aria-expanded",hidden?"false":"true");
+});
+
+function updateHostWaitText(){
+  if(!roomId)return;
+  var n=peerList().filter(function(p){return p.connected;}).length;
+  $("#hostWaitTxt").textContent=n===0
+    ?"Waiting for people to join… (0/"+MAX_PEERS+" connected)"
+    :n+" of "+MAX_PEERS+" connected. Waiting for more…";
+}
+
+/* ============ GUEST: JOIN CHANNEL ============ */
+$("#guestJoin").addEventListener("click",function(){
+  if(!window.isSecureContext){toast("Open over https or localhost so the mic and encryption work.");return;}
+  var rid=($("#joinRoomId").value||"").replace(/\D/g,"").trim();
+  var pw=($("#joinPassword").value||"").toUpperCase().trim();
+  if(rid.length!==9||pw.length!==6){toast("Enter a 9-digit Room ID and 6-character password.");return;}
+
+  isGuest=true;roomId=rid;roomPassword=pw;myNick=getNick();myColor=getColor();
+  $("#guestJoin").disabled=true;
+  showConnecting("Joining channel…","Getting your microphone");
+
+  getMic().then(function(){
+    setConnecting(null,"Connecting to the relay");
+    return sigConnect(rid,pw);
+  }).then(function(){
+    setConnecting(null,"Checking room & password");
+    sessionLive=true;
+    // Announce immediately so members start offering right away — verification
+    // then resolves on their first reply (no waiting for a beacon tick).
+    sigPublish({t:"hello",nick:getNick(),color:getColor()});
+    startBeacon();
+    return verifyRoom();
+  }).then(function(){
+    setConnecting("Connecting to members…","Establishing audio");
+    enterTalkView();
+    startConnWatch();   // overlay stays until the first peer actually connects
+  }).catch(function(err){
+    hideConnecting();
+    $("#guestJoin").disabled=false;
+    cleanupSig();isGuest=false;roomId=null;roomPassword=null;
+    toast(typeof err==="string"?err:"Could not join.");
+  });
+});
+
+/* Resolves on the first decryptable inbound message (a member replying with
+   our key proves the room exists AND the password is right). Wrong password or
+   no such room → nothing decrypts → timeout. */
+function verifyRoom(){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    sig._verify=function(){ if(done)return;done=true;resolve(); };
+    setTimeout(function(){ if(done)return;done=true;sig._verify=null;reject("Room not found, or wrong password."); },8000);
+  });
+}
+
+/* ============ TALK VIEW ============ */
+function enterTalkView(){
+  $("#lobby").classList.add("hidden");
+  $("#talkView").classList.remove("hidden");
+  if(isGuest)$("#hostCreds").classList.add("hidden");
+  renderMembers();
+  updateConnBadge();
+}
+
+function updateConnBadge(){
+  var n=peerList().filter(function(p){return p&&p.connected;}).length;
+  if(!isGuest)updateHostWaitText();
+  $("#connBadge").textContent=(n===0?"Waiting for others…":n+" peer"+(n===1?"":"s")+" connected");
+}
+
+function renderMembers(){
+  var row=$("#membersRow");
+  // Build set of current member keys to avoid full redraw if possible
+  row.innerHTML="";
+  // Self
+  var chip=document.createElement("div");chip.className="member-chip";
+  var av=document.createElement("div");av.className="member-av"+(talking?" talking":"");
+  av.style.background=getColor();av.textContent=avatarInitials(getNick());
+  var nm=document.createElement("div");nm.className="member-name you";nm.textContent=getNick()+" (you)";
+  chip.appendChild(av);chip.appendChild(nm);row.appendChild(chip);
+  // Only show peers that are actually connected
+  peerList().forEach(function(s){
+    if(!s||!s.connected)return;
+    var chip2=document.createElement("div");chip2.className="member-chip";
+    var av2=document.createElement("div");av2.className="member-av"+(s.talking?" talking":"");
+    av2.style.background=s.color;
+    av2.textContent=avatarInitials(s.name);
+    var nm2=document.createElement("div");nm2.className="member-name";nm2.textContent=s.name;
+    chip2.appendChild(av2);chip2.appendChild(nm2);row.appendChild(chip2);
+  });
+}
+
+/* ============ PTT ============ */
+var bars=Array.prototype.slice.call(document.querySelectorAll("#wave i"));
+function ensureMeter(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();analyser=audioCtx.createAnalyser();analyser.fftSize=64;if(localStream)audioCtx.createMediaStreamSource(localStream).connect(analyser);}
+function animate(){if(!analyser){rafId=requestAnimationFrame(animate);return;}var d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(d);bars.forEach(function(b,i){b.style.height=Math.max(8,((d[i*2]||0)/255)*40)+"px";});rafId=requestAnimationFrame(animate);}
+function resetBars(){bars.forEach(function(b){b.style.height="10px";b.style.background="var(--lv)";});}
+function broadcast(msg){peerList().forEach(function(s){if(s&&s.dc&&s.dc.readyState==="open")try{s.dc.send(JSON.stringify(msg));}catch(e){}});}
+
+function startTalk(){
+  if(!anyConnected||talking)return;
+  talking=true;sfxPttStart();ensureMeter();
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+  // Make sure every peer's incoming audio is unblocked (autoplay can need a gesture)
+  peerList().forEach(function(p){if(p.audio){var pr=p.audio.play();if(pr&&pr.catch)pr.catch(function(){});}});
+  if(localStream)localStream.getAudioTracks().forEach(function(t){t.enabled=true;});
+  broadcast({t:"talk",nick:getNick(),color:getColor()});
+  $("#rxNote").textContent="";$("#pouter").classList.add("live");$("#pouter").classList.remove("rx");
+  $("#ptt").classList.add("live");$("#pttTitle").textContent="Talking…";
+  bars.forEach(function(b){b.style.background="var(--pp)";});
+  cancelAnimationFrame(rafId);animate();renderMembers();
+}
+function stopTalk(){
+  if(!talking)return;
+  talking=false;sfxPttStop();
+  if(localStream)localStream.getAudioTracks().forEach(function(t){t.enabled=false;});
+  broadcast({t:"over"});
+  $("#pouter").classList.remove("live");$("#ptt").classList.remove("live");
+  $("#pttTitle").textContent="Hold to talk";
+  cancelAnimationFrame(rafId);resetBars();renderMembers();
+}
+
+var _talkingSlot=null;
+function showIncoming(slot){
+  if(talking)return;
+  if(slot){
+    _talkingSlot=slot;
+    $("#rxNote").innerHTML='<span class="dot ok"></span> '+escHtml(slot.name||"Friend")+' is talking\u2026';
+    $("#pouter").classList.add("rx");
+    cancelAnimationFrame(rafId);
+    (function pulse(){
+      if(!_talkingSlot)return;
+      bars.forEach(function(b){b.style.background="var(--sg)";b.style.height=(8+Math.random()*26)+"px";});
+      if($("#pouter").classList.contains("rx"))rafId=requestAnimationFrame(pulse);
+    })();
+  } else {
+    _talkingSlot=null;
+    $("#rxNote").textContent="";$("#pouter").classList.remove("rx");
+    cancelAnimationFrame(rafId);resetBars();
+  }
+}
+
+var ptt=$("#ptt");
+ptt.addEventListener("mousedown",startTalk);
+ptt.addEventListener("touchstart",function(e){e.preventDefault();startTalk();},{passive:false});
+ptt.addEventListener("mouseup",stopTalk);
+ptt.addEventListener("mouseleave",function(){if(talking)stopTalk();});
+ptt.addEventListener("touchend",function(e){e.preventDefault();stopTalk();});
+document.addEventListener("keydown",function(e){if(e.code==="Space"&&!e.repeat&&anyConnected&&!$("#pageOverlay").classList.contains("on")){e.preventDefault();startTalk();}});
+document.addEventListener("keyup",function(e){if(e.code==="Space")stopTalk();});
+
+/* ============ HANGUP ============ */
+$("#hangup").addEventListener("click",function(){sfxDisconnect();broadcast({t:"bye"});endSession("Disconnected.");});
+
+function endSession(msg){
+  talking=false;anyConnected=false;
+  hideConnecting();
+  try{if(sig.client&&sig.ready)sigPublish({t:"bye"});}catch(e){}
+  peerList().forEach(function(p){
+    try{if(p.dc)p.dc.close();}catch(e){}
+    try{if(p.pc)p.pc.close();}catch(e){}
+    try{if(p.audio){p.audio.srcObject=null;p.audio.remove();}}catch(e){}
+  });
+  peers={};
+  cleanupSig();
+  if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
+  if(audioCtx){try{audioCtx.close();}catch(e){}audioCtx=null;analyser=null;}
+  cancelAnimationFrame(rafId);
+  $("#talkView").classList.add("hidden");
+  $("#lobby").classList.remove("hidden");
+  $("#hostCreated").classList.add("hidden");
+  $("#hostCreds").classList.add("hidden");
+  $("#credsContent").classList.remove("collapsed");
+  $("#credsToggle").textContent="Hide";$("#credsToggle").setAttribute("aria-expanded","true");
+  $("#hostCreate").classList.remove("hidden");
+  $("#hostCreate").disabled=false;$("#guestJoin").disabled=false;
+  $("#rxNote").textContent="";resetBars();
+  roomId=null;roomPassword=null;isGuest=false;myColor=null;
+  if(msg)toast(msg);
+}
+
+window.addEventListener("beforeunload",function(){
+  try{if(sig.client&&sig.ready)sigPublish({t:"bye"});}catch(e){}
+  try{if(sig.client)sig.client.end(true);}catch(e){}
+  if(sig.beaconTimer)clearInterval(sig.beaconTimer);
+});
+</script>
+</body>
+</html>
