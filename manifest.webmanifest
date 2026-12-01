@@ -1,0 +1,16 @@
+{
+  "name": "WalkieTalkie",
+  "short_name": "WalkieTalkie",
+  "description": "Push. Talk. Connect. Instant peer-to-peer group voice.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5B2EFF",
+  "theme_color": "#7C4DFF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

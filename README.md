@@ -1,6 +1,6 @@
 # WalkieTalkie — cross-device P2P group voice
 
-**Push. Talk. Connect.** A near dependency-free, browser-to-browser walkie-talkie by **Abbel Dawit**. No accounts, no servers holding your audio, no message history. One file: `index.html`.
+**Push. Talk. Connect.** A near dependency-free, browser-to-browser walkie-talkie by **Abbel Dawit**. No accounts, no servers holding your audio, no message history. The app is one file, `index.html`, plus its home screen icons and `manifest.webmanifest`.
 
 Connect with a **Room ID + password**: the host creates a channel, shares the two short codes, and guests type them in to join — now from **any device on any network**, not just the same browser.
 
@@ -21,6 +21,17 @@ Connect with a **Room ID + password**: the host creates a channel, shares the tw
 - **Donations page** with Cash App, PayPal, and crypto wallet buttons.
 - **Cartoon sound effects** — toon pops on clicks, walkie-talkie chirps on PTT, join jingles, and a disconnect tone.
 - **Centered talk UI** that stays centered on any device.
+
+## 📱 Add to Home Screen
+
+The app installs as a full-screen home screen app named **WalkieTalkie** on iOS and Android.
+
+- `manifest.webmanifest`: app name, standalone display, and icons (Android/Chrome).
+- `apple-touch-icon.png` (180×180): iOS home screen icon.
+- `icon-192.png`, `icon-512.png`: standard icons; `icon-maskable-512.png`: Android adaptive icon.
+- `favicon.ico` + inline SVG: browser tab icon.
+
+Icons are full-bleed squares, so each OS applies its own rounded corners. Keep these files next to `index.html` when you deploy. If you already added the old version to your home screen, remove it and add it again to pick up the new icon and name.
 
 ## ⚙️ Edit these before launch
 
