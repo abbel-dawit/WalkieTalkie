@@ -20,7 +20,7 @@
   --pp:#7C4DFF;--dp:#5B2EFF;--lv:#B79CFF;--ey:#FFD54A;--sg:#28C76F;--dr:#FF5A6E;
   --bg:#F5F4FB;--cw:#fff;--dt:#1D2333;--st:#6E7693;--line:#E9E6F4;
   --shadow:0 10px 34px rgba(20,16,40,.08);--shadow-btn:0 16px 40px rgba(124,77,255,.4);
-  --nav-h:60px;
+  --nav-h:72px;
   --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
   --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
   --vh100:100vh;
@@ -114,10 +114,18 @@ a{color:var(--pp)}
 /* ===== NAV ===== */
 #topnav{position:sticky;top:0;z-index:40;height:calc(var(--nav-h) + var(--sat));padding-top:var(--sat)!important;background:var(--cw);border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;padding:0 calc(16px + var(--sar)) 0 calc(16px + var(--sal))}
-.nav-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
-.nav-brand b{color:var(--dt)}.nav-brand span{color:var(--pp)}.nav-brand svg{width:26px;height:26px}
-.hamb{width:42px;height:42px;border:none;background:var(--bg);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.hamb span{width:18px;height:2px;background:var(--dt);border-radius:2px}
+.nav-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:clamp(21px,6vw,25px);letter-spacing:-.4px}
+.nav-brand b{color:var(--dt)}.nav-brand span{color:var(--pp)}.nav-brand .nav-logo span,.nav-brand>.nav-logo{color:inherit}
+.nav-logo{position:relative;width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,#9C7BFF 0%,#6A3BFF 60%,#4A1FE0 100%);
+  box-shadow:0 8px 20px -6px rgba(91,46,255,.65),inset 0 1px 0 rgba(255,255,255,.35)}
+.nav-logo::after{content:"";position:absolute;inset:-4px;border-radius:17px;border:2px solid rgba(124,77,255,.35);animation:navPulse 2.6s ease-out infinite}
+@keyframes navPulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+.nav-logo svg{width:31px;height:31px;margin-top:3px;filter:drop-shadow(0 3px 4px rgba(20,8,80,.35));animation:bob 2.4s ease-in-out infinite}
+.hamb{width:50px;height:50px;border:none;background:var(--bg);border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .12s}
+.hamb:active{transform:scale(.94)}
+.hamb span{width:22px;height:2.6px;background:var(--dt);border-radius:2px}
+.hamb span:nth-child(2){width:16px;margin-left:6px;background:var(--pp)}
 #backdrop{position:fixed;inset:0;background:rgba(20,16,40,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .25s}
 #backdrop.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;height:100%;width:320px;max-width:85vw;background:var(--cw);z-index:50;
@@ -137,9 +145,17 @@ a{color:var(--pp)}
 #appMain{min-height:calc(var(--vh100) - var(--nav-h) - var(--sat));display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;
   padding:clamp(14px,3vh,28px) calc(16px + var(--sar)) clamp(14px,3vh,28px) calc(16px + var(--sal))}
 .center-col{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:stretch}
-.brand-row{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:22px;margin-bottom:2px}
-.brand-row b{color:var(--dt)}.brand-row span{color:var(--pp)}.brand-row svg{width:30px;height:30px}
-.tagline{text-align:center;color:var(--st);font-size:13px;margin-bottom:18px}
+.brand-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:clamp(28px,8.5vw,36px);letter-spacing:-.8px;margin-bottom:2px}
+.brand-row b{color:var(--dt)}.brand-row>span:last-child span{color:var(--pp)}
+.hero-logo{position:relative;width:clamp(120px,36vw,160px);height:clamp(120px,36vw,160px);display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.hero-logo .ring{position:absolute;inset:6%;border-radius:50%;border:2.5px solid rgba(124,77,255,.4);animation:ripple 3s ease-out infinite}
+.hero-logo .ring:nth-child(2){animation-delay:1.5s}
+.hero-logo .disc{position:relative;width:66%;height:66%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,#A585FF 0%,#6A3BFF 58%,#4A1FE0 100%);
+  box-shadow:0 18px 40px -10px rgba(91,46,255,.7),0 0 0 6px rgba(124,77,255,.12),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(30,8,120,.35)}
+.hero-logo .disc::before{content:"";position:absolute;inset:8% 18% auto;height:28%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
+.hero-logo svg{position:relative;width:62%;height:62%;filter:drop-shadow(0 6px 8px rgba(20,8,80,.4));animation:bob 2.4s ease-in-out infinite}
+.tagline{text-align:center;color:var(--st);font-size:14px;margin-bottom:20px}
 .card{background:var(--cw);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
 .card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .card p.sub{font-size:13px;color:var(--st);margin-bottom:14px}
@@ -271,7 +287,8 @@ footer .cr b{color:var(--dt)}
 body.in-talk .brand-row,body.in-talk .tagline{display:none}
 @media(max-width:360px){
   .card{padding:16px;border-radius:18px}
-  .brand-row{font-size:20px}
+  .nav-logo{width:40px;height:40px}.nav-logo svg{width:30px;height:30px}
+  .hamb{width:44px;height:44px}
   .start-btn{padding:14px 36px;font-size:16px}
 }
 @media(max-width:480px){
@@ -287,6 +304,10 @@ body.in-talk .brand-row,body.in-talk .tagline{display:none}
   :root{--ptt:clamp(110px,min(44vw,25vh),170px)}
   .host-creds .hc-hint{display:none}
   .host-creds .hc-content{margin-top:6px}
+}
+@media(max-height:760px){
+  .hero-logo{width:clamp(88px,15vh,120px);height:clamp(88px,15vh,120px)}
+  .brand-row{font-size:clamp(24px,7vw,30px)}
 }
 @media(max-height:700px){
   .tagline{margin-bottom:12px}
@@ -336,6 +357,9 @@ body.in-talk .brand-row,body.in-talk .tagline{display:none}
   .host-creds .hc-content{margin-top:6px}
   .cap .a{font-size:16px}
   #drawer{width:320px;max-width:60vw}
+  :root{--nav-h:60px}
+  .nav-logo{width:38px;height:38px}.nav-logo svg{width:28px;height:28px}
+  .hamb{width:44px;height:44px}
 }
 </style>
 </head>
@@ -376,7 +400,7 @@ body.in-talk .brand-row,body.in-talk .tagline{display:none}
 <!-- APP -->
 <header id="topnav" class="hidden">
   <div class="nav-brand">
-    <svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#7C4DFF"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#1D2333"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#fff"/><circle cx="29" cy="28" r="1.7" fill="#1D2333"/><circle cx="35" cy="28" r="1.7" fill="#1D2333"/></svg>
+    <span class="nav-logo"><svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#fff"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#3A1E9E"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#7C4DFF"/><circle cx="29" cy="28" r="1.8" fill="#fff"/><circle cx="35" cy="28" r="1.8" fill="#fff"/><rect x="25" y="40" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/><rect x="25" y="46" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/></svg></span>
     <span><b>Walkie</b><span>Talkie</span></span>
   </div>
   <button class="hamb" id="hambBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -399,7 +423,7 @@ body.in-talk .brand-row,body.in-talk .tagline{display:none}
 <main id="appMain" class="hidden">
   <div class="center-col">
     <div class="brand-row">
-      <svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#7C4DFF"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#1D2333"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#fff"/><circle cx="29" cy="28" r="1.7" fill="#1D2333"/><circle cx="35" cy="28" r="1.7" fill="#1D2333"/></svg>
+      <span class="hero-logo" aria-hidden="true"><span class="ring"></span><span class="ring"></span><span class="disc"><svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="44" rx="9" fill="#fff"/><rect x="28" y="3" width="8" height="12" rx="2" fill="#3A1E9E"/><rect x="37" y="1" width="6" height="9" rx="3" fill="#FFD54A"/><rect x="24" y="22" width="16" height="13" rx="5" fill="#7C4DFF"/><circle cx="29" cy="28" r="1.8" fill="#fff"/><circle cx="35" cy="28" r="1.8" fill="#fff"/><rect x="25" y="40" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/><rect x="25" y="46" width="14" height="3" rx="1.5" fill="#7C4DFF" opacity=".5"/></svg></span></span>
       <span><b>Walkie</b><span>Talkie</span></span>
     </div>
     <div class="tagline">Push. Talk. Connect. — up to 4 people, nothing stored.</div>
